@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}FPL Autopilot{% endblock %}</title>
+{% block head %}{% endblock %}
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('home') }}">FPL Autopilot</a>
+  <nav aria-label="Pages">
+    <a href="{{ url_for('season', name=season) }}" {% if request.endpoint in ('season','week') %}aria-current="page"{% endif %}>Team</a>
+    <a href="{{ url_for('table', name=season) }}" {% if request.endpoint == 'table' %}aria-current="page"{% endif %}>Season</a>
+    <a href="{{ url_for('players', name=season) }}" {% if request.endpoint == 'players' %}aria-current="page"{% endif %}>Players</a>
+    <a href="{{ url_for('method') }}" {% if request.endpoint == 'method' %}aria-current="page"{% endif %}>How it works</a>
+  </nav>
+  <div class="seasons" aria-label="Season">
+    {% for s in seasons %}<a href="{{ url_for('season', name=s) }}" {% if s == season %}aria-current="true"{% endif %}>{{ s.replace('-', '/') }}{% if s == live %} <small>live</small>{% endif %}</a>{% endfor %}
+  </div>
+</header>
+<main>
+{% if job.error and not job.season %}<p class="error" role="alert"><strong>The last update failed.</strong> {{ job.error }}</p>{% endif %}
+{% block main %}{% endblock %}
+</main>
+</body>
+</html>

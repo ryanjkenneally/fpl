@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Season {{ season }} · FPL Autopilot{% endblock %}
+{% block main %}
+<h1>Every decision in {{ season.replace('-', '/') }}</h1>
+<p class="lede">{{ r.real_total|pts }} points from finished weeks{% if r.average_total %}, against {{ r.average_total|pts }} for the average manager{% endif %}. Grey rows are projections.</p>
+<div class="scroll"><table>
+<thead><tr><th>GW</th><th class="n">Points</th><th class="n">Average</th><th class="n">Forecast</th><th class="n">Total</th><th>Captain</th><th>Transfers</th><th>Chip</th><th class="n">Hit</th><th class="n">Value</th></tr></thead>
+<tbody>{% for w in r.weeks %}<tr {% if not w.real %}class="projected"{% endif %}>
+<td><a href="{{ url_for('week', name=season, gw=w.gw) }}">{{ w.gw }}</a></td>
+<td class="n"><strong>{{ w.points|pts }}</strong></td><td class="n">{{ w.average|pts if w.average else '' }}</td><td class="n">{{ w.expected|pts }}</td><td class="n">{{ w.total|pts }}</td>
+<td>{% for c in w.xi if c.id == w.captain %}{{ c.name }}{% endfor %}</td>
+<td class="wrap">{% if not w.free_before %}First squad{% elif w.transfers|length > 4 %}{{ w.transfers|length }} changes{% else %}{% for t in w.transfers %}{{ t.in.name }} for {{ t.out.name }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}</td>
+<td>{{ w.chip_name or '' }}</td><td class="n">{{ '-%d'|format(w.hits * 4) if w.hits else '' }}</td><td class="n">{{ w.value|money }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if season == live %}<form method="post" action="{{ url_for('run', name=season) }}" class="fresh"><input type="hidden" name="fresh" value="1"><button class="quiet">Start the season again</button><small>Decides every past gameweek afresh, replacing the picks saved on this computer.</small></form>{% endif %}
+{% endblock %}

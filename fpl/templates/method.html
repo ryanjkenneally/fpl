@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}How it works · FPL Autopilot{% endblock %}
+{% block main %}
+<article>
+<h1>How it works</h1>
+<p class="lede">Every pick comes from statistics and an exact solver. No AI model or AI service is used anywhere.</p>
+<h2>1. How strong each team is</h2>
+<p>Goals and expected goals from past matches give every team an attack and a defence rating. Recent matches count more, and last season's rating is the starting point. The two ratings and home advantage give the goals each side should score in a fixture.</p>
+<h2>2. How much each player will play</h2>
+<p>The chance of starting comes from the last few gameweeks. For the live season, injury and suspension news from FPL is applied as well.</p>
+<h2>3. What each player does per 90 minutes</h2>
+<p>Goals, assists, saves, bonus points, cards and defensive contributions are averaged, again favouring recent matches. Small samples are pulled towards what players of that position and price normally do, so one lucky week does not fool it.</p>
+<h2>4. Expected points</h2>
+<p>These are combined with the FPL scoring rules, using the Poisson distribution for clean sheets, goals conceded and saves.</p>
+<h2>5. The best legal team</h2>
+<p>The budget, 15-player squad, three-per-club limit, formations, free transfers and 4-point hits are written as equations. An integer programming solver then finds the squad with the most expected points over the next six gameweeks. Each chip is played when its gain passes a bar that falls as its deadline gets closer.</p>
+<h2>What a simulated season knows</h2>
+<p>When it picks for gameweek 10, it sees results from gameweeks 1 to 9 and the season before, and nothing later. Two details differ from real life:</p>
+<ul><li>The fixture list is the final one, so rearranged matches are known a few weeks early.</li>
+<li>Injury news for past weeks was not kept, so it only notices an injury once the player misses a match.</li></ul>
+<h2>Where the data comes from</h2>
+<p>Live data is from the official FPL API, with <a href="https://github.com/olbauday/FPL-Core-Insights">FPL Core Insights</a> as a backup. Past seasons are from <a href="https://github.com/vaastav/Fantasy-Premier-League">vaastav/Fantasy-Premier-League</a>. This project is not connected to the Premier League.</p>
+</article>
+{% endblock %}

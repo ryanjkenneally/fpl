@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Players · FPL Autopilot{% endblock %}
+{% set t = r.players %}
+{% block main %}
+<h1>Player forecasts</h1>
+<p class="lede">{% if t.weeks > 1 %}Expected points from gameweek {{ t.gw }} to {{ t.gw + t.weeks - 1 }}.{% else %}The season is over, so the forecast shown is the one for gameweek {{ t.gw }}.{% endif %} Up to 100 players are listed.</p>
+<form class="filters" method="get">
+  <label>Position <select name="pos"><option value="">All</option>{% for p in ('GK','DEF','MID','FWD') %}<option {% if p == pos %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>
+  <label>Sort by <select name="sort">{% for k, v in (('sum','Expected, all weeks'),('next','Expected, next week'),('points','Points so far'),('price','Price')) %}<option value="{{ k }}" {% if k == sort %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+  <label>Name or club <input name="q" value="{{ q }}" placeholder="Saka or ARS"></label>
+  <button>Show</button>
+</form>
+{% if rows %}<div class="scroll"><table>
+<thead><tr><th>Player</th><th>Club</th><th>Pos</th><th class="n">Price</th><th class="n">GW{{ t.gw }}</th>{% if t.weeks > 1 %}<th class="n">Next {{ t.weeks }}</th>{% endif %}<th class="n">Points so far</th><th class="n">Minutes</th><th>News</th></tr></thead>
+<tbody>{% for p in rows %}<tr><td><strong>{{ p.name }}</strong></td><td>{{ p.club }}</td><td>{{ p.pos }}</td><td class="n">{{ p.price|money }}</td><td class="n">{{ '%.1f'|format(p.next) }}</td>{% if t.weeks > 1 %}<td class="n">{{ '%.1f'|format(p.sum) }}</td>{% endif %}<td class="n">{{ p.points }}</td><td class="n">{{ '{:,}'.format(p.minutes) }}</td><td class="wrap">{{ p.news }}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p>No player matches. Try a surname, or a club's three letters.</p>{% endif %}
+{% endblock %}

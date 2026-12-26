@@ -1,0 +1,71 @@
+:root{color-scheme:light;--bg:#f6f7f5;--card:#fff;--ink:#191919;--soft:#5f6461;--line:#dfe2de;--series:#257de0;--faint:#b6d5f8;--turf:#2d7a4a;--turf2:#297245;--chip:#f47230;--btn:#191919;--btnink:#fff;--bad:#a92728}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121413;--card:#191919;--ink:#efefef;--soft:#a1a6a3;--line:#303432;--series:#338ced;--faint:#1757ac;--turf:#1f5534;--turf2:#1c4e30;--chip:#e76624;--btn:#efefef;--btnink:#191919;--bad:#ff8c8c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--series);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:14px clamp(16px,4vw,40px);background:var(--card);border-bottom:1px solid var(--line)}
+.brand{font-weight:750;font-size:18px;text-decoration:none;letter-spacing:-.01em}
+nav,.seasons{display:flex;gap:4px;flex-wrap:wrap}
+nav a,.seasons a{padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--soft)}
+nav a:hover,.seasons a:hover{color:var(--ink)}
+nav a[aria-current],.seasons a[aria-current]{color:var(--ink);background:var(--bg);font-weight:600}
+.seasons{margin-left:auto;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:0 auto;padding:32px clamp(16px,4vw,40px) 80px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+h2{font-size:17px;margin:0 0 4px}
+.lede{margin:0 0 24px;color:var(--soft);font-size:18px;max-width:62ch}
+small,.note{color:var(--soft);font-size:14px}
+section{margin-top:40px}
+.top{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.top form{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+button{font:inherit;font-weight:600;padding:9px 16px;border-radius:7px;border:1px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.quiet{background:transparent;color:var(--ink);border-color:var(--line)}
+button.quiet:hover{border-color:var(--ink)}
+.moves{margin-top:0;display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 24px}
+.moves p{margin:0 0 14px}.moves p:last-child{margin-bottom:0}
+.moves ul{list-style:none;margin:0;padding:0}.moves li{padding:3px 0}
+.out{text-decoration:line-through;text-decoration-color:var(--soft)}.to{color:var(--soft)}
+.weeknav{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.weeknav a{text-decoration:none;color:var(--soft)}.weeknav a:hover{color:var(--ink)}
+.pitch{border-radius:10px;padding:26px 8px;display:grid;gap:22px;background:repeating-linear-gradient(var(--turf) 0 64px,var(--turf2) 64px 128px)}
+.line,.bench{display:flex;justify-content:center;gap:clamp(4px,1.2vw,14px)}
+.player{flex:0 1 142px;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--card);border-radius:8px;padding:8px 6px;line-height:1.3}
+.player .score{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.player .name{font-weight:600;font-size:14px;max-width:100%;overflow-wrap:anywhere}
+.player .info{font-size:12.5px;color:var(--soft)}
+.player.idle{opacity:.62}
+abbr{display:inline-block;text-decoration:none;font-size:11px;font-weight:700;line-height:16px;width:16px;border-radius:50%;background:var(--ink);color:var(--card)}
+abbr.vice{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--soft)}
+.benchtitle{margin:20px 0 8px;text-align:center}
+.bench .player{border:1px solid var(--line)}
+.tiles{display:flex;flex-wrap:wrap;gap:12px 44px;margin:12px 0 20px}
+.tiles dt{color:var(--soft);font-size:14px}.tiles dd{margin:0;font-size:30px;font-weight:700;letter-spacing:-.02em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.k{width:12px;height:12px;border-radius:3px;background:var(--series)}.k.projected{background:var(--faint)}
+.k.avg{height:2px;border-radius:0;background:var(--ink)}.k.dot{width:8px;height:8px;border-radius:50%;background:var(--chip)}
+.chart{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid{stroke:var(--line)}.chart .tick{fill:var(--soft);font-size:12px}
+.chart .bar{fill:var(--series)}.chart .bar.projected{fill:var(--faint)}
+.chart .avg{stroke:var(--ink);stroke-width:2;paint-order:stroke}
+.chart .chipdot{fill:var(--chip);stroke:var(--bg);stroke-width:2}
+.chart .hit{fill:transparent}.chart .week:hover .hit,.chart .week:focus-visible .hit{fill:var(--ink);opacity:.06}
+.chart .tip{visibility:hidden;pointer-events:none}.chart .tip rect{fill:var(--ink)}.chart .tip text{fill:var(--bg);font-size:13px;font-weight:600}
+.chart .week:hover .tip,.chart .week:focus-visible .tip{visibility:visible}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+th{color:var(--soft);font-weight:600;font-size:14px}
+.n{text-align:right;font-variant-numeric:tabular-nums}td.wrap{white-space:normal;min-width:200px}
+tr.projected td{color:var(--soft)}tr.projected strong{font-weight:500}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:16px}
+.filters label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:8px 10px;height:43px}
+.fresh{margin-top:24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.log{list-style:none;padding:0;font-variant-numeric:tabular-nums}.log li{padding:4px 0;color:var(--soft)}.log li:first-child{color:var(--ink);font-weight:600}
+.error{border:1px solid var(--bad);color:var(--bad);border-radius:8px;padding:12px 16px;white-space:pre-line}
+article{max-width:68ch}article h2{margin-top:26px}article p{margin:4px 0}
+@media (max-width:640px){.seasons{margin-left:0}.moves{grid-template-columns:1fr 1fr;padding:16px}.moves>div:first-child{grid-column:1/-1}.top form{align-items:flex-start}.pitch{padding:14px 4px;gap:12px}.player{padding:6px 2px}.player .name{font-size:12px}.player .info{font-size:11px}.player .score{font-size:18px}.chart{min-width:640px}section:last-of-type{overflow-x:auto}}
+@media (max-width:640px){.top form{margin-bottom:16px}}
