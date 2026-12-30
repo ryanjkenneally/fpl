@@ -2,6 +2,8 @@
 
 A Fantasy Premier League manager that picks its own team. It chooses a squad for gameweek 1, then decides every transfer, line-up, captain and chip for the rest of the season, inside the FPL rules.
 
+It also gives suggestions for your own FPL team: type in your squad, or load it with your team ID, and it works out transfers, captain, line-up and chips for the next gameweek.
+
 It uses statistics and an exact solver only. There is no AI model and no AI service anywhere in it. It is written in Python, website included.
 
 | Season | Autopilot | Average manager |
@@ -32,10 +34,28 @@ python run.py --simulate 2025-26
 
 ## What it shows
 
-- **Team**: the squad for the next gameweek, with transfers, captain and chip
+- **Autopilot**: its own squad for the next gameweek, with transfers, captain and chip
+- **My team**: suggestions for your squad
 - **Season**: every decision and score, finished or projected
 - **Players**: expected points for every player
 - **How it works**: the method in plain words
+
+## Suggestions for your own team
+
+Open **My team**. There are two ways to enter a squad:
+
+- **Load it from FPL.** Give your team ID, which is the number after `entry/` in the address of your Points page. No password is needed. It reads your squad, bank, selling prices, free transfers and chips as they were at the last deadline. FPL keeps newer transfers private, so add those by hand.
+- **Type it in.** Fill in 15 players, your free transfers, bank and remaining chips.
+
+You can also mark players you will not sell, and set how many extra transfers you would pay 4 points for. The page then shows:
+
+- the best plan for each number of transfers, and which one comes out ahead
+- the best single transfers
+- the starting eleven, bench order and captain
+- whether to play a chip
+- each player's chance of starting, expected points and injury news
+
+Your team is saved in `results/my_team.json` on your computer. That folder is not part of the repository.
 
 ## How it decides
 
@@ -51,6 +71,8 @@ python run.py --simulate 2025-26
 | `fpl/forecast.py` | expected points |
 | `fpl/optimiser.py` | choosing squads and line-ups |
 | `fpl/simulator.py` | playing the season, chips and scoring |
+| `fpl/myteam.py` | reading and checking your own team |
+| `fpl/advice.py` | suggestions for your own team |
 | `fpl/web.py`, `fpl/charts.py` | the website |
 
 ## Good to know

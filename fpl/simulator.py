@@ -174,6 +174,22 @@ class Manager:
     # ------------------------------------------------------------ chips
     def _chip(self, gw, ep, plan, solve, weights):
         """Play a chip when its gain beats a bar that drops as its window runs out."""
+        gains, bars, plans, spare = self.chip_gains(gw, ep, plan, solve, weights)
+        if not gains:
+            return None, 0.0, plan
+        ratio = {c: gains[c] / bars[c] for c in gains}
+        best = max(ratio, key=ratio.get)
+        if ratio[best] < 1 and not (spare == 0 and gains[best] > 0):
+            return None, 0.0, plan
+        self.chips[(chip_window(self.rules, gw)[0], best)] = gw
+        return best, float(gains[best]), plans.get(best, plan)
+
+    def chip_gains(self, gw, ep, plan, solve, weights):
+        """What each chip still in hand is worth this week, and the gain it needs.
+
+        Returns ({chip: gain}, {chip: bar}, {chip: squad plan}, spare weeks). A gain of
+        -1 means a later gameweek inside the forecast looks better for that chip.
+        """
         st = self.strategy
         number, first, last = chip_window(self.rules, gw)
         left = [c for c in CHIPS if (number, c) not in self.chips]
@@ -181,7 +197,7 @@ class Manager:
                 and "freehit" in left:
             left.remove("freehit")           # not allowed two weeks in a row
         if not left:
-            return None, 0.0, plan
+            return {}, {}, {}, 0
         ahead = min(last - gw + 1, ep.shape[1])
         lineup = lambda squad, w: pick_lineup(squad, ep[:, w], self.pos)
 
@@ -210,12 +226,7 @@ class Manager:
         spare = max(last - gw + 1 - len(left), 0)
         share = spare / max(last - first + 1 - len(left), 1)
         bar = {c: bars[c][1] + (bars[c][0] - bars[c][1]) * share for c in gains}
-        ratio = {c: gains[c] / bar[c] for c in gains}
-        best = max(ratio, key=ratio.get)
-        if ratio[best] < 1 and not (spare == 0 and gains[best] > 0):
-            return None, 0.0, plan
-        self.chips[(number, best)] = gw
-        return best, float(gains[best]), plans.get(best, plan)
+        return gains, bar, plans, spare
 
     # ------------------------------------------------------------ the report
     def _record(self, gw, real, plan, chip, gain, hits, xi, bench, cap, vice, armband, subs,

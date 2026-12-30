@@ -1,0 +1,8 @@
+{% macro shirt(c, score, captain, vice, idle=False) %}
+<div class="player {% if idle %}idle{% endif %}">
+  <span class="score">{{ score }}</span>
+  <span class="name">{{ c.name }}{% if c.id == captain %} <abbr title="Captain">C</abbr>{% elif c.id == vice %} <abbr class="vice" title="Vice-captain">V</abbr>{% endif %}</span>
+  <span class="info">{{ c.club }} · {{ c.price|money }}</span>
+  <span class="info">{{ c.fixture }}</span>
+</div>
+{% endmacro %}

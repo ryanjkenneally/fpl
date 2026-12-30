@@ -11,7 +11,8 @@
 <header>
   <a class="brand" href="{{ url_for('home') }}">FPL Autopilot</a>
   <nav aria-label="Pages">
-    <a href="{{ url_for('season', name=season) }}" {% if request.endpoint in ('season','week') %}aria-current="page"{% endif %}>Team</a>
+    <a href="{{ url_for('season', name=season) }}" {% if request.endpoint in ('season','week') %}aria-current="page"{% endif %}>Autopilot</a>
+    <a href="{{ url_for('my_team') }}" {% if request.endpoint == 'my_team' %}aria-current="page"{% endif %}>My team</a>
     <a href="{{ url_for('table', name=season) }}" {% if request.endpoint == 'table' %}aria-current="page"{% endif %}>Season</a>
     <a href="{{ url_for('players', name=season) }}" {% if request.endpoint == 'players' %}aria-current="page"{% endif %}>Players</a>
     <a href="{{ url_for('method') }}" {% if request.endpoint == 'method' %}aria-current="page"{% endif %}>How it works</a>

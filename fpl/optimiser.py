@@ -22,7 +22,8 @@ class Plan:
 
 
 def choose_squad(ep, pos, club, price, budget, eligible, *, owned=(), sell=None,
-                 free=None, weights=None, bench=0.12, transfer_value=0.0, max_hits=2):
+                 free=None, weights=None, bench=0.12, transfer_value=0.0, max_hits=2,
+                 locked=()):
     """The best legal squad for the coming gameweeks.
 
     ep       [player, week] expected points
@@ -30,6 +31,7 @@ def choose_squad(ep, pos, club, price, budget, eligible, *, owned=(), sell=None,
     owned    rows of the players held now
     sell     {row: selling price} for the players held now
     free     free transfers available, or None for unlimited (GW1, Wildcard, Free Hit)
+    locked   rows of held players who must stay in the squad
     """
     weeks = ep.shape[1]
     weights = np.ones(weeks) if weights is None else np.asarray(weights, float)
@@ -113,10 +115,12 @@ def choose_squad(ep, pos, club, price, budget, eligible, *, owned=(), sell=None,
     top = np.ones(total)
     limited = bool(owned) and free is not None
     top[HITS], top[USED] = (max_hits, free) if limited else (0, 0)
+    low = np.zeros(total)
+    low[:n] = np.isin(ids, list(locked))
     whole = np.zeros(total)
     whole[:n] = 1
     whole[[HITS, USED]] = 1
-    res = milp(obj, constraints=LinearConstraint(A, lo, hi), bounds=Bounds(0, top),
+    res = milp(obj, constraints=LinearConstraint(A, lo, hi), bounds=Bounds(low, top),
                integrality=whole, options={"time_limit": 30, "mip_rel_gap": 1e-4})
     if res.x is None:
         raise RuntimeError(f"No legal squad could be found: {res.message}")
