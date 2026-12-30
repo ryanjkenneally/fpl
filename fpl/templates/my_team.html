@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% import "_shirt.html" as cards %}
+{% block title %}My team · FPL Autopilot{% endblock %}
+{% macro n(count, word) %}{{ count }} {{ word }}{{ 's' if count != 1 }}{% endmacro %}
+{% macro swap(m) %}<span class="out">{{ m.out.name }}</span> <span class="to">out for</span> <strong>{{ m.in.name }}</strong>{% endmacro %}
+{% block main %}
+{% if a %}
+<div class="top">
+  <div>
+    <h1>Suggestions for gameweek {{ a.gw }}</h1>
+    <p class="lede">{% if team.name %}{{ team.name }}. {% endif %}Deadline {{ a.deadline|when }}. Expected score {{ '%.0f'|format(a.expected) }}{% if a.moves or a.chip %}, against {{ '%.0f'|format(a.expected_now) }} if you change nothing{% endif %}.</p>
+  </div>
+  <div class="edit"><a class="button" href="#edit">Edit team</a><small>Data from {{ fetched }}</small></div>
+</div>
+{% if note %}<p class="error" role="status">{{ note }}</p>{% endif %}
+{% if team.gw != a.gw %}<p class="error" role="status"><strong>You entered this team for gameweek {{ team.gw }}.</strong> Load or edit it below so your transfers, bank and free transfers are right for gameweek {{ a.gw }}.</p>{% endif %}
+
+<section class="moves" aria-label="What to do">
+  <div>
+    <h2>Transfers</h2>
+    {% if not a.moves %}<p><strong>Make none.</strong> {% if a.rebuilt %}Your squad is already the best one it can find.{% else %}No move gains enough to be worth it.{% endif %}</p>
+    {% else %}<ul>{% for m in a.moves %}<li>{{ swap(m) }} <small>{{ m.in.club }}, {{ m.in.price|money }}</small></li>{% endfor %}</ul>
+    {% if a.close and not a.rebuilt %}<p><small>This is close. {% if a.runner_up %}Making {{ n(a.runner_up, 'transfer') }} instead{% else %}Making no transfers{% endif %} scores almost the same.</small></p>{% endif %}{% endif %}
+  </div>
+  <div>
+    <h2>Captain</h2>
+    <p><strong>{{ a.captains[0].name }}</strong> <small>vice {{ a.captains[1].name }}</small></p>
+    <h2>Chip</h2>
+    <p>{% if a.chip %}<strong>{{ chips[a.chip] }}</strong> <small>worth about {{ '%.1f'|format(a.chip_gain) }} points</small>{% elif a.chips %}None this week{% else %}None left{% endif %}</p>
+  </div>
+  <div>
+    <h2>Money</h2>
+    <p>{{ a.bank|money }} left in the bank</p>
+    <h2>Cost</h2>
+    <p>{% if a.rebuilt %}Free with the chip{% elif a.hits %}{{ a.hits * 4 }} points for {{ n(a.hits, 'extra transfer') }}{% else %}{{ a.used }} of {{ n(team.free, 'free transfer') }} used{% endif %}{% if a.free_next is not none %}<br><small>{{ a.free_next }} available next week</small>{% endif %}</p>
+  </div>
+</section>
+
+<section>
+  <h2>{% if a.rebuilt %}Without the chip: how{% else %}How{% endif %} many transfers to make</h2>
+  <p class="note">The best plan for each number of transfers, in expected points up to gameweek {{ a.last_gw }}. A saved free transfer is counted as worth {{ a.transfer_value }} points.</p>
+  <div class="scroll"><table>
+  <thead><tr><th>Transfers</th><th>Best moves</th><th class="n">Points gained</th><th class="n">Hit</th><th class="n">Saved transfers lost</th><th class="n">Overall</th></tr></thead>
+  <tbody>{% for o in a.options %}<tr {% if o.best %}class="pick"{% endif %}><td>{{ o.used }}{% if o.best %} <strong class="tag">Best</strong>{% endif %}</td><td class="wrap">{% for m in o.moves %}<div>{{ swap(m) }}</div>{% else %}Keep the squad{% endfor %}</td><td class="n">{{ '%+.1f'|format(o.gain) if o.used else '0' }}</td><td class="n">{{ '−%d'|format(o.hit) if o.hit else '0' }}</td><td class="n">{{ o.lost }}</td><td class="n"><strong>{{ '%+.1f'|format(o.net) if o.used else '0' }}</strong></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if a.more_allowed %}<p class="note">Making more transfers than this would not gain anything.</p>{% endif %}
+</section>
+
+{% if a.swaps %}<section>
+  <h2>Best single transfers</h2>
+  <p class="note">Each one is worked out on its own, starting from the squad you have now, so the gains cannot be added together.</p>
+  <div class="scroll"><table>
+  <thead><tr><th>Out</th><th>In</th><th>Next three fixtures</th><th class="n">GW{{ a.gw }}</th><th class="n">To GW{{ a.last_gw }}</th><th class="n">Bank after</th></tr></thead>
+  <tbody>{% for s in a.swaps %}<tr><td>{{ s.out.name }} <small>{{ s.out.club }}</small></td><td><strong>{{ s.in.name }}</strong> <small>{{ s.in.club }}, {{ s.in.price|money }}</small></td><td><small>{{ s.in.fixtures[:3]|join(' · ') }}</small></td><td class="n">{{ '%+.1f'|format(s.now) }}</td><td class="n"><strong>{{ '%+.1f'|format(s.gain) }}</strong></td><td class="n">{{ s.bank|money }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>{% endif %}
+
+<section>
+  <h2>Who to start{% if a.moves %}, after the transfers{% endif %}</h2>
+  <div class="pitch">
+    {% for p in ('GK', 'DEF', 'MID', 'FWD') %}<div class="line">{% for c in a.xi if c.pos == p %}{{ cards.shirt(c, '%.1f'|format(c.ep), a.captain, a.vice) }}{% endfor %}</div>{% endfor %}
+  </div>
+  <h2 class="benchtitle">Bench, in order</h2>
+  <div class="bench">{% for c in a.bench %}{{ cards.shirt(c, '%.1f'|format(c.ep), a.captain, a.vice) }}{% endfor %}</div>
+  <p class="note">Numbers are expected points for gameweek {{ a.gw }}. Captain ranking: {% for c in a.captains %}{{ c.name }} {{ '%.1f'|format(c.ep) }}{{ ', ' if not loop.last }}{% endfor %}.</p>
+</section>
+
+{% if a.chips %}<section>
+  <h2>Your chips</h2>
+  <p class="note">{% if a.chips_end == a.gw %}Any chip in this set that you have not played expires after this gameweek, and you can only play one a week.{% else %}This set has to be used by gameweek {{ a.chips_end }}. The gain needed to play one falls as that gets closer.{% endif %}</p>
+  <div class="scroll"><table>
+  <thead><tr><th>Chip</th><th class="n">Gain now</th><th class="n">Gain needed</th><th>Suggestion</th></tr></thead>
+  <tbody>{% for c in a.chips %}<tr {% if c.best %}class="pick"{% endif %}><td>{{ c.name }}</td><td class="n">{{ '–' if c.later else '%.1f'|format(c.gain) }}</td><td class="n">{{ '%.1f'|format(c.bar) }}</td><td class="wrap">{% if c.best %}<strong>Play it</strong>{% elif c.later %}Hold, a later gameweek looks better{% elif a.chip and c.gain >= c.bar %}Good, but {{ chips[a.chip] }} is better this week{% elif a.chips_end == a.gw %}Leave it{% else %}Hold{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>{% endif %}
+
+<section>
+  <h2>Your squad now</h2>
+  <div class="scroll"><table>
+  <thead><tr><th>Player</th><th>Pos</th><th class="n">Sells for</th><th class="n">Chance to start</th><th class="n">GW{{ a.gw }}</th><th class="n">Next {{ a.weeks }}</th><th>Next three fixtures</th><th>News</th></tr></thead>
+  <tbody>{% for p in a.squad %}<tr><td><strong>{{ p.name }}</strong> <small>{{ p.club }}{% if p.keep %}, keeping{% endif %}</small></td><td>{{ p.pos }}</td><td class="n">{{ p.sell|money }}</td><td class="n">{{ p.start }}%</td><td class="n">{{ '%.1f'|format(p.ep) }}</td><td class="n">{{ '%.1f'|format(p.sum) }}</td><td><small>{{ p.fixtures[:3]|join(' · ') }}</small></td><td class="wrap">{{ p.news }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="note">Forecasts use results up to gameweek {{ a.results_to }} and today's injury news.</p>
+</section>
+{% else %}
+<h1>My team</h1>
+<p class="lede">Enter your squad to get transfer, captain, line-up and chip suggestions for gameweek {{ gw }}. They come from statistics only.</p>
+{% if note %}<p class="error" role="status">{{ note }}</p>{% endif %}
+{% endif %}
+
+{% if problems %}<div class="error" role="alert"><strong>Please check your team.</strong><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
+
+<section id="edit">
+  <h2>{% if a %}Load your team again{% else %}Load it from FPL{% endif %}</h2>
+  <form method="post" class="filters">
+    <label>Team ID, or the address of your Points page <input name="team_id" value="{{ form.get('entry', '') }}" placeholder="fantasy.premierleague.com/entry/…" required size="42"></label>
+    <button>Load my team</button>
+  </form>
+  <p class="note">On the FPL site, open Points. The number after <code>entry/</code> in the address is your team ID. This fills in your squad, bank, selling prices, free transfers and chips as they were at the last deadline. No password is needed. FPL keeps newer transfers private, so add any you have made since then below.</p>
+</section>
+
+<section>
+  <h2>{% if a %}Edit your team{% else %}Or type it in{% endif %}</h2>
+  <form method="post" class="squad">
+    <input type="hidden" name="entry" value="{{ form.get('entry', '') if form.get('entry', '').isdecimal() }}"><input type="hidden" name="name" value="{{ form.get('name', '') }}">
+    <div class="filters">
+      <label>Free transfers left now <select name="free">{% for i in range(max_free + 1) %}<option {% if form.get('free', '1') == i|string %}selected{% endif %}>{{ i }}</option>{% endfor %}</select></label>
+      <label>Money in the bank, £m <input name="bank" inputmode="decimal" value="{{ form.get('bank', '0.0') }}" size="6"></label>
+      <label>Extra transfers I'd accept, 4 points each <select name="max_hits">{% for i in range(max_extra + 1) %}<option {% if form.get('max_hits', '1') == i|string %}selected{% endif %}>{{ i }}</option>{% endfor %}</select></label>
+    </div>
+    <fieldset><legend>Chips I still have for gameweeks {{ window[1] }} to {{ window[2] }}</legend>{% for k, v in chips.items() %}<label><input type="checkbox" name="chip_{{ k }}" {% if form.get('chip_' ~ k) %}checked{% endif %}> {{ v }}</label>{% endfor %}</fieldset>
+    <div class="scroll"><table>
+    <thead><tr><th>Place</th><th>Player</th><th>Selling price, £m</th><th>Do not sell</th></tr></thead>
+    <tbody>{% for s, p in slots %}<tr><td><label for="{{ s }}">{{ s }}</label></td><td><input id="{{ s }}" name="{{ s }}" list="list{{ p }}" value="{{ form.get(s, '') }}" autocomplete="off" placeholder="Start typing a name"></td><td><input name="{{ s }}_sell" inputmode="decimal" size="6" value="{{ form.get(s ~ '_sell', '') }}" aria-label="Selling price of {{ s }}"><input type="hidden" name="{{ s }}_was" value="{{ form.get(s ~ '_was', '') }}"></td><td><input type="checkbox" name="{{ s }}_keep" {% if form.get(s ~ '_keep') %}checked{% endif %} aria-label="Do not sell {{ s }}"></td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="note">The FPL Transfers page shows each selling price. Leave it empty to use today's price. If you swap a player and leave the price alone, the old price is ignored.</p>
+    <button>Get suggestions</button>
+  </form>
+  {% for p, rows in choices.items() %}<datalist id="list{{ p }}">{% for value, text in rows %}<option value="{{ value }}">{{ text }}</option>{% endfor %}</datalist>{% endfor %}
+</section>
+{% endblock %}

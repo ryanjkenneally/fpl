@@ -1,18 +1,12 @@
 {% extends "base.html" %}
-{% macro shirt(c) %}
-<div class="player {% if w.real and not c.counted %}idle{% endif %}">
-  <span class="score">{% if w.real %}{{ '%.0f'|format(c.points) }}{% else %}{{ '%.1f'|format(c.ep) }}{% endif %}</span>
-  <span class="name">{{ c.name }}{% if c.id == w.captain %} <abbr title="Captain">C</abbr>{% elif c.id == w.vice %} <abbr class="vice" title="Vice-captain">V</abbr>{% endif %}</span>
-  <span class="info">{{ c.club }} · {{ c.price|money }}</span>
-  <span class="info">{{ c.fixture }}</span>
-</div>
-{% endmacro %}
+{% import "_shirt.html" as cards %}
+{% macro shirt(c) %}{{ cards.shirt(c, '%.0f'|format(c.points) if w.real else '%.1f'|format(c.ep), w.captain, w.vice, w.real and not c.counted) }}{% endmacro %}
 {% set by_id = {} %}{% for c in w.xi + w.bench %}{% set _ = by_id.update({c.id: c}) %}{% endfor %}
 {% block title %}GW{{ w.gw }} · {{ season }} · FPL Autopilot{% endblock %}
 {% block main %}
 <div class="top">
   <div>
-    <h1>{% if w.gw == r.next_gw %}Your team for gameweek {{ w.gw }}{% elif w.real %}Gameweek {{ w.gw }}{% elif w.gw < r.next_gw %}Gameweek {{ w.gw }}, in progress{% else %}Gameweek {{ w.gw }}, projected{% endif %}</h1>
+    <h1>{% if w.gw == r.next_gw %}Autopilot's team for gameweek {{ w.gw }}{% elif w.real %}Gameweek {{ w.gw }}{% elif w.gw < r.next_gw %}Gameweek {{ w.gw }}, in progress{% else %}Gameweek {{ w.gw }}, projected{% endif %}</h1>
     <p class="lede">
       {%- if w.gw == r.next_gw %}Deadline {{ w.deadline|when }}. Expected score {{ w.expected|pts }}.
       {%- elif w.real %}{{ w.points|pts }} points{% if w.average %}, {% if w.points >= w.average %}{{ (w.points - w.average)|pts }} above{% else %}{{ (w.average - w.points)|pts }} below{% endif %} the average manager{% endif %}. The forecast was {{ w.expected|pts }}.

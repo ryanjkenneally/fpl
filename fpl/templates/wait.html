@@ -5,6 +5,10 @@
 <h1>Working on {{ job.season.replace('-', '/') }}</h1>
 <p class="lede">The first run downloads a season of data and takes a minute or two. This page updates by itself.</p>
 <ol class="log" reversed>{% for line in job.log[-12:]|reverse %}<li>{{ line }}</li>{% endfor %}</ol>
+{% elif mine %}
+<h1>The live FPL data is not here yet</h1>
+<p class="lede">It is needed for player names, prices and forecasts.</p>
+<form method="post" action="{{ url_for('run', name=season) }}"><button>Try again</button></form>
 {% else %}
 <h1>{{ season.replace('-', '/') }} has not been simulated yet</h1>
 <p class="lede">Autopilot will pick a squad for gameweek 1, then handle every transfer, captain and chip through to gameweek 38.</p>
